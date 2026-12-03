@@ -1020,6 +1020,15 @@ void MainWidget::createMenuBar()
         connect(menuBar->playback->keepAudioPitch, &QAction::triggered, &playC, &PlayClass::setKeepAudioPitch);
     }
     connect(menuBar->playback->toggleVideo, SIGNAL(triggered(bool)), &playC, SLOT(toggleAVS(bool)));
+    menuBar->playback->showTimecode->setChecked(playC.isTimecodeVisible());
+    connect(menuBar->playback->showTimecode, &QAction::triggered, &playC, &PlayClass::setTimecodeVisible);
+    connect(menuBar->playback->copyTimecode, &QAction::triggered, this, [this] {
+        const QString timecode = playC.getCurrentTimecode();
+        if (timecode.isEmpty())
+            return;
+        QGuiApplication::clipboard()->setText(timecode);
+        playC.messageAndOSD(tr("Timecode copied: %1").arg(timecode));
+    });
     connect(menuBar->playback->toggleSubtitles, SIGNAL(triggered(bool)), &playC, SLOT(toggleAVS(bool)));
     connect(menuBar->playback->videoSync, SIGNAL(triggered()), &playC, SLOT(setVideoSync()));
     connect(menuBar->playback->slowDownVideo, SIGNAL(triggered()), &playC, SLOT(slowDownVideo()));

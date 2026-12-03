@@ -406,6 +406,11 @@ MenuBar::Playback::Playback(MenuBar *parent) :
     addSeparator();
 
     newAction(Playback::tr("&Screen shot"), this, screenShot, true, QIcon(), false);
+
+    addSeparator();
+
+    newAction(Playback::tr("Show &timecode"), this, showTimecode, false, QIcon(), true);
+    newAction(Playback::tr("&Copy timecode"), this, copyTimecode, false, QIcon(), false);
 }
 MenuBar::Playback::~Playback()
 {
@@ -651,6 +656,8 @@ void MenuBar::setKeyShortcuts()
     shortcuts->appendAction(playback->biggerSubtitles, "KeyBindings/Playback-biggerSubtitles", "Shift+R");
     shortcuts->appendAction(playback->smallerSubtitles, "KeyBindings/Playback-smallerSubtitles", "Shift+T");
     shortcuts->appendAction(playback->screenShot, "KeyBindings/Playback-screenShot", "Alt+S");
+    shortcuts->appendAction(playback->showTimecode, "KeyBindings/Playback-showTimecode", "Alt+T");
+    shortcuts->appendAction(playback->copyTimecode, "KeyBindings/Playback-copyTimecode", "Ctrl+Shift+C");
 
     shortcuts->appendAction(playback->videoFilters->spherical, "KeyBindings/Playback-VideoFilters-spherical", "Ctrl+3");
     shortcuts->appendAction(playback->videoFilters->hFlip, "KeyBindings/Playback-VideoFilters-hFlip", "Ctrl+M");

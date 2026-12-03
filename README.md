@@ -1,3 +1,18 @@
+TimeCodedMoviePlayer
+====================
+
+TimeCodedMoviePlayer is a fork of [QMPlay2](https://github.com/zaps166/QMPlay2) with the following additions:
+
+- The timecode (`HH:MM:SS:FF`, drop-frame `HH:MM:SS;FF` for 29.97/59.94 fps) of the displayed frame is shown in the top-right corner of the video.
+- Clicking the video copies the current timecode to the clipboard.
+- "Playback" menu: "Show timecode" (`Alt+T`) and "Copy timecode" (`Ctrl+Shift+C`).
+
+Windows 10 (64-bit) / Windows 11 portable builds are available on the [Releases](https://github.com/CreateArk/TimeCodedMoviePlayer/releases) page. They are built by GitHub Actions (MSYS2 UCRT64), see `.github/workflows/build-windows.yml`.
+
+The original QMPlay2 README follows.
+
+---
+
 QMPlay2 - Qt Media Player 2
 ===========================
 

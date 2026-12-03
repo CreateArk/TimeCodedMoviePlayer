@@ -1,0 +1,152 @@
+name: Build Windows (portable)
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Setup MSYS2 (UCRT64)
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            zip
+            git
+          pacboy: >-
+            gcc:p
+            cmake:p
+            ninja:p
+            ntldd:p
+            qt6-base:p
+            qt6-svg:p
+            qt6-5compat:p
+            qt6-declarative:p
+            qt6-tools:p
+            qt6-translations:p
+            ffmpeg:p
+            libass:p
+            portaudio:p
+            shaderc:p
+            ffnvcodec-headers:p
+
+      - name: Determine version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/}"
+          else
+            VERSION="dev-${GITHUB_SHA::7}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
+
+      - name: Fix symlinks (Windows checkout)
+        run: |
+          rm -rf src/gui/Windows/qt/QtWinExtras
+          cp -r src/gui/Windows/qt/qtwinextras_submodule/src/winextras src/gui/Windows/qt/QtWinExtras
+
+      - name: Unit test (timecode)
+        run: |
+          g++ -std=c++17 -O2 tests/TimecodeTest.cpp -Isrc/gui \
+            -I/ucrt64/include/qt6 -I/ucrt64/include/qt6/QtCore \
+            -lQt6Core -o timecode_test.exe
+          ./timecode_test.exe
+
+      - name: Configure
+        run: |
+          cmake -G Ninja -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$PWD/dist/TimeCodedMoviePlayer" \
+            -DUSE_UPDATES=OFF \
+            -DUSE_GIT_VERSION=OFF \
+            -DUSE_PORTAUDIO=ON \
+            -DUSE_TAGLIB=OFF \
+            -DUSE_RUBBERBAND=OFF \
+            -DUSE_OPENMPT=OFF \
+            -DUSE_CHIPTUNE_GME=OFF \
+            -DUSE_CHIPTUNE_SID=OFF \
+            -DUSE_AUDIOCD=OFF
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Install
+        run: cmake --install build
+
+      - name: Deploy runtime dependencies
+        run: |
+          set -e
+          DIST="$PWD/dist/TimeCodedMoviePlayer"
+          WINDEPLOYQT=$(command -v windeployqt6 || command -v windeployqt-qt6 || echo /ucrt64/share/qt6/bin/windeployqt.exe)
+          "$WINDEPLOYQT" --release --no-system-d3d-compiler \
+            --qmldir src/modules/Extensions \
+            "$DIST/TimeCodedMoviePlayer.exe" "$DIST/libqmplay2.dll" "$DIST"/modules/*.dll
+          # Copy all MinGW DLL dependencies (recursively)
+          for i in 1 2; do
+            find "$DIST" -iname '*.exe' -o -iname '*.dll' | while read -r f; do
+              ntldd -R "$f" 2>/dev/null || true
+            done | grep -io '[a-z]:[\\/][^ ]*ucrt64[\\/]bin[\\/][^ ]*\.dll' | sort -u | while read -r dll; do
+              src=$(cygpath -u "$dll")
+              [ -f "$DIST/$(basename "$src")" ] || cp -v "$src" "$DIST/"
+            done
+          done
+          # Portable mode: settings are stored next to the executable
+          touch "$DIST/portable"
+          ls -la "$DIST"
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          .github/scripts/smoke-test.ps1 `
+            -AppDir "$PWD\dist\TimeCodedMoviePlayer" `
+            -Ffmpeg "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin\ffmpeg.exe" `
+            -OutDir "$PWD\smoke-test"
+
+      - name: Upload smoke test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-${{ steps.version.outputs.version }}
+          path: smoke-test/*.png
+          if-no-files-found: ignore
+
+      - name: Package
+        run: |
+          cp LICENSE dist/TimeCodedMoviePlayer/LICENSE.txt
+          cd dist
+          zip -r -9 "../TimeCodedMoviePlayer-${{ steps.version.outputs.version }}-win64-portable.zip" TimeCodedMoviePlayer
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeCodedMoviePlayer-${{ steps.version.outputs.version }}-win64-portable
+          path: TimeCodedMoviePlayer-${{ steps.version.outputs.version }}-win64-portable.zip
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: TimeCodedMoviePlayer ${{ steps.version.outputs.version }}
+          files: TimeCodedMoviePlayer-${{ steps.version.outputs.version }}-win64-portable.zip
+          body_path: .github/RELEASE_NOTES.md

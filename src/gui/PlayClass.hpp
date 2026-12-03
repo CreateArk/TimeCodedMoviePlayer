@@ -80,6 +80,14 @@ public:
 
     void setPreciseZoom(bool preciseZoom);
 
+    // Timecode of the currently displayed video frame (empty if no video is playing)
+    QString getCurrentTimecode();
+    void setTimecodeVisible(bool visible);
+    inline bool isTimecodeVisible() const
+    {
+        return showTimecode;
+    }
+
 private:
     inline bool hasVideoStream();
     inline bool hasAudioStream();
@@ -153,6 +161,9 @@ private:
 
     QMutex osdMutex, subsMutex;
     std::shared_ptr<QMPlay2OSD> osd;
+    QMutex timecodeMutex;
+    QString currentTimecode;
+    std::atomic_bool showTimecode {true};
     QStringList fileSubsList;
     QString fileSubs;
 

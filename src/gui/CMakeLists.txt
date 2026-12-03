@@ -204,6 +204,11 @@ else()
     set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/src/gui/Android/manifest")
 endif()
 
+if(WIN32)
+    # TimeCodedMoviePlayer: executable name
+    set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "TimeCodedMoviePlayer")
+endif()
+
 target_link_libraries(${PROJECT_NAME} PRIVATE libqmplay2_iface)
 
 if(USE_FULL_PCH AND APPLE)

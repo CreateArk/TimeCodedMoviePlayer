@@ -90,6 +90,8 @@ private:
     Decoder *sDec;
     bool m_decodeToAss = false;
     std::shared_ptr<QMPlay2OSD> m_subtitles, m_subtitlesBusy;
+    std::shared_ptr<QMPlay2OSD> m_timecodeOSD;
+    QString m_timecodeText;
     std::mutex m_subsDisplayMutex;
     std::unique_lock<std::mutex> m_subsDisplayLocker;
     VideoFilters filters;

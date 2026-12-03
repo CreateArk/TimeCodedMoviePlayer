@@ -1048,6 +1048,10 @@
 <context>
     <name>MainWidget</name>
     <message>
+        <source>Timecode copied: %1</source>
+        <translation>タイムコードをコピーしました: %1</translation>
+    </message>
+    <message>
         <source>Pointed position</source>
         <translation>カーソル位置</translation>
     </message>
@@ -2219,6 +2223,14 @@
 </context>
 <context>
     <name>Playback</name>
+    <message>
+        <source>Show &amp;timecode</source>
+        <translation>タイムコードを表示(&amp;T)</translation>
+    </message>
+    <message>
+        <source>&amp;Copy timecode</source>
+        <translation>タイムコードをコピー(&amp;C)</translation>
+    </message>
     <message>
         <source>&amp;Enable audio</source>
         <translation>オーディオを有効化(&amp;E)</translation>

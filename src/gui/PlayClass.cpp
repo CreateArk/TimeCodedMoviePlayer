@@ -33,6 +33,7 @@ PlayClass::PlayClass() :
     quitApp = muted = reload = videoDecErrorLoad = false;
 
     keepAudioPitch = QMPlay2Core.getSettings().getBool("KeepAudioPitch");
+    showTimecode = QMPlay2Core.getSettings().getBool("Timecode/Visible", true);
 
     if (QMPlay2Core.getSettings().getBool("StoreARatioAndZoom"))
     {
@@ -432,6 +433,17 @@ void PlayClass::messageAndOSD(const QString &txt, bool onStatusBar, double durat
         emit QMPlay2Core.statusBarMessage(txt, duration * 1000);
 }
 
+QString PlayClass::getCurrentTimecode()
+{
+    QMutexLocker locker(&timecodeMutex);
+    return currentTimecode;
+}
+void PlayClass::setTimecodeVisible(bool visible)
+{
+    showTimecode = visible;
+    QMPlay2Core.getSettings().set("Timecode/Visible", visible);
+}
+
 void PlayClass::setKeepAudioPitch(bool keep)
 {
     keepAudioPitch = keep;
@@ -587,6 +599,9 @@ void PlayClass::stopVDec()
     frame_last_pts = frame_last_delay = 0.0;
     subtitlesStream = -1;
     nextFrameB = false;
+    timecodeMutex.lock();
+    currentTimecode.clear();
+    timecodeMutex.unlock();
     delete ass; //wywołuje też closeASS(), sMutex nie potrzebny, bo vThr jest zablokowany (mutex przed sMutex)
     ass = nullptr;
     fps = 0.0;

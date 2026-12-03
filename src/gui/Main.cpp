@@ -36,7 +36,7 @@ QString QMPlay2GUIClass::getPipe()
     if (GetUserNameW(userName, &bufferSize) && bufferSize > 1)
         userNameSuffix = QStringLiteral(".") + QString::fromWCharArray(userName, bufferSize - 1);
 
-    return QStringLiteral("\\\\.\\pipe\\QMPlay2") + userNameSuffix;
+    return QStringLiteral("\\\\.\\pipe\\TimeCodedMoviePlayer") + userNameSuffix;
 #elif defined Q_OS_MACOS
     return "/tmp/QMPlay2." + QString(getenv("USER"));
 #else
@@ -654,7 +654,7 @@ int main(int argc, char *argv[])
         g_useGui = false;
     }
 #endif
-    QCoreApplication::setApplicationName("QMPlay2");
+    QCoreApplication::setApplicationName("TimeCodedMoviePlayer");
 
     QMPlay2GUIClass &qmplay2Gui = QMPlay2GUI; //Create "QMPlay2GUI" instance
 #ifdef Q_OS_ANDROID

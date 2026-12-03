@@ -256,6 +256,10 @@ void VideoDock::mouseReleaseEvent(QMouseEvent *e)
         }
         else if (m_pressedKeyModifiers == Qt::NoModifier)
         {
+            // TimeCodedMoviePlayer: copy the timecode of the displayed frame on click (only inside the video area)
+            if (QWidget *w = widget(); w && w->geometry().contains(e->pos()))
+                QMPlay2GUI.menuBar->playback->copyTimecode->trigger();
+
             const int val = QMPlay2Core.getSettings().getInt("LeftMouseTogglePlay");
             if (val > 0)
                 leftButtonPlayTim.start((val == 1) ? 300 : 0);

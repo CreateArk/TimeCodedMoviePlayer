@@ -17,6 +17,7 @@
 #include <LibASS.hpp>
 #include <ImgScaler.hpp>
 #include <Functions.hpp>
+#include <Timecode.hpp>
 
 #ifdef USE_OPENGL
 # include <opengl/OpenGLHWInterop.hpp>
@@ -58,6 +59,7 @@ VideoThr::~VideoThr()
     setHighTimerResolution<false>();
 #endif
     playC.osd.reset();
+    m_timecodeOSD.reset();
     delete sDec;
 }
 
@@ -610,6 +612,30 @@ void VideoThr::run()
             else
             {
                 osdList += playC.osd;
+            }
+        }
+        if (tsIsNotNan && playC.ass)
+        {
+            // TimeCodedMoviePlayer: timecode of the displayed frame
+            const QString timecode = Timecode::fromSeconds(ts, playC.fps);
+            if (playC.showTimecode)
+            {
+                if (timecode != m_timecodeText || !m_timecodeOSD)
+                {
+                    // ASS override tags: top-right, monospace, white text with black outline
+                    static const QByteArray tcStyle = QByteArrayLiteral(R"({\an9\fnConsolas\fs28\b1\bord2\shad1\1c&HFFFFFF&\3c&H000000&\4c&H000000&}\h)");
+                    if (!playC.ass->getOSD(m_timecodeOSD, tcStyle + timecode.toLatin1() + QByteArrayLiteral(R"(\h)"), 1.0))
+                        m_timecodeOSD.reset();
+                }
+                if (m_timecodeOSD)
+                    osdList += m_timecodeOSD;
+            }
+            m_timecodeText = timecode;
+            {
+                // Always update - "currentTimecode" is cleared when the decoder is stopped
+                QMutexLocker locker(&playC.timecodeMutex);
+                if (playC.currentTimecode != timecode)
+                    playC.currentTimecode = timecode;
             }
         }
         playC.osdMutex.unlock();

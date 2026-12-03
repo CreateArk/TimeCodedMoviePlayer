@@ -1048,6 +1048,14 @@
 <context>
     <name>MainWidget</name>
     <message>
+        <source>Click to enter a time or timecode to seek (Enter: seek, Esc: cancel)</source>
+        <translation>クリックして時刻またはタイムコードを入力するとシークします (Enter: 確定, Esc: キャンセル)</translation>
+    </message>
+    <message>
+        <source>Invalid time: %1</source>
+        <translation>無効な時刻です: %1</translation>
+    </message>
+    <message>
         <source>Timecode copied: %1</source>
         <translation>タイムコードをコピーしました: %1</translation>
     </message>
@@ -3984,6 +3992,10 @@ Partially checked only if the content has less channels than the specified value
 </context>
 <context>
     <name>Window</name>
+    <message>
+        <source>Show &amp;seek bar</source>
+        <translation>シークバーを表示(&amp;S)</translation>
+    </message>
     <message>
         <source>&amp;Full screen</source>
         <translation>全画面(&amp;F)</translation>

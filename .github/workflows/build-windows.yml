@@ -116,7 +116,7 @@ jobs:
           ls -la "$DIST"
 
       - name: Smoke test
-        shell: pwsh
+        shell: powershell
         run: |
           .github/scripts/smoke-test.ps1 `
             -AppDir "$PWD\dist\TimeCodedMoviePlayer" `

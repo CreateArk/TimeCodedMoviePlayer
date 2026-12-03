@@ -9,6 +9,8 @@
 #include <MainWidget.hpp>
 #include <SettingsWidget.hpp>
 #include <VideoDock.hpp>
+#include <TimeEdit.hpp>
+#include <Timecode.hpp>
 #include <InfoDock.hpp>
 #include <PlaylistDock.hpp>
 #include <Slider.hpp>
@@ -151,7 +153,8 @@ MainWidget::MainWidget(QList<QPair<QString, QString>> &arguments)
 #else
     statusBar->setSizeGripEnabled(false);
 #endif
-    timeL = new QLabel;
+    timeL = new TimeEdit;
+    timeL->setToolTip(tr("Click to enter a time or timecode to seek (Enter: seek, Esc: cancel)"));
     statusBar->addPermanentWidget(timeL);
     QLabel *stateL = new QLabel(tr("Stopped"));
     statusBar->addWidget(stateL);
@@ -252,8 +255,9 @@ MainWidget::MainWidget(QList<QPair<QString, QString>> &arguments)
     seekS = new Slider;
     seekS->setMaximum(0);
     seekS->setWheelStep(settings.getInt("ShortSeek"));
-    mainTB->addWidget(seekS);
+    m_seekSAction = mainTB->addWidget(seekS);
     updatePos(0.0);
+    setSeekBarVisible(menuBar->window->showSeekBar->isChecked());
 
     vLine = new QFrame;
     vLine->setFrameShape(QFrame::VLine);
@@ -309,6 +313,8 @@ MainWidget::MainWidget(QList<QPair<QString, QString>> &arguments)
 
     connect(seekS, SIGNAL(valueChanged(int)), this, SLOT(seek(int)));
     connect(seekS, SIGNAL(mousePosition(int)), this, SLOT(mousePositionOnSlider(int)));
+    connect(timeL, &TimeEdit::editRequested, this, &MainWidget::timeEditRequested);
+    connect(timeL, &TimeEdit::submitted, this, &MainWidget::timeEditSubmitted);
 
     connect(volW, SIGNAL(volumeChanged(int, int)), &playC, SLOT(volume(int, int)));
 
@@ -890,6 +896,8 @@ void MainWidget::createMenuBar()
     connect(menuBar->window->toggleVisibility, SIGNAL(triggered()), this, SLOT(toggleVisibility()));
     connect(menuBar->window->toggleFullScreen, SIGNAL(triggered()), this, SLOT(toggleFullScreen()));
     connect(menuBar->window->toggleCompactView, SIGNAL(triggered()), this, SLOT(toggleCompactView()));
+    menuBar->window->showSeekBar->setChecked(QMPlay2Core.getSettings().getBool("SeekBar/Visible", true));
+    connect(menuBar->window->showSeekBar, &QAction::triggered, this, &MainWidget::setSeekBarVisible);
 #ifndef Q_OS_ANDROID
     if (menuBar->window->alwaysOnTop)
         connect(menuBar->window->alwaysOnTop, &QAction::triggered, this, &MainWidget::toggleAlwaysOnTop);
@@ -1524,7 +1532,7 @@ void MainWidget::updatePos(double pos)
         {
             const double max = seekS->maximum() / 10.0;
             const QString remainingTime = (max - pos > 0.0) ? timeToStr(max - pos) : timeToStr(0.0);
-            timeL->setText(timeToStr(pos) + " ; -" + remainingTime + " / " + timeToStr(max));
+            timeL->setDisplayText(timeToStr(pos) + " ; -" + remainingTime + " / " + timeToStr(max));
             emit QMPlay2Core.posChanged(intPos);
             currPos = intPos;
         }
@@ -1538,6 +1546,53 @@ void MainWidget::updatePos(double pos)
 void MainWidget::mousePositionOnSlider(int pos)
 {
     statusBar->showMessage(tr("Pointed position") + ": " + timeToStr(pos / 10.0, true), 750);
+}
+
+void MainWidget::setSeekBarVisible(bool visible)
+{
+    if (m_seekSAction)
+        m_seekSAction->setVisible(visible);
+    if (menuBar->window->showSeekBar->isChecked() != visible)
+        menuBar->window->showSeekBar->setChecked(visible);
+    QMPlay2Core.getSettings().set("SeekBar/Visible", visible);
+}
+void MainWidget::timeEditRequested()
+{
+    if (!playC.isPlaying() || !seekS->isEnabled() || seekS->maximum() <= 0)
+        return;
+
+    QString text = playC.getCurrentTimecode();
+    if (text.isEmpty())
+        text = Timecode::fromSeconds(playC.getPos(), 0.0); // No video - "HH:MM:SS.mmm"
+    timeL->beginEdit(text);
+}
+void MainWidget::timeEditSubmitted(const QString &text)
+{
+    if (!playC.isPlaying())
+    {
+        timeL->cancelEdit();
+        return;
+    }
+
+    const double fps = playC.getFPS();
+    const auto result = Timecode::toSeconds(text, fps);
+    if (!result.ok)
+    {
+        statusBar->showMessage(tr("Invalid time: %1").arg(text), 3000);
+        timeL->selectAll();
+        return;
+    }
+
+    double pos = result.seconds;
+    if (result.isFrameAccurate)
+        pos -= 0.5 / fps; // Accurate seek stops at the first frame with "ts >= pos"
+    const double length = seekS->maximum() / 10.0;
+    if (length > 0.0)
+        pos = qMin(pos, length);
+    pos = qMax(pos, 0.0);
+
+    timeL->cancelEdit();
+    playC.seek(pos, true);
 }
 
 void MainWidget::newConnection(IPCSocket *socket)

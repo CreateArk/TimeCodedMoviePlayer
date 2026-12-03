@@ -19,7 +19,7 @@ public:
         Q_DECLARE_TR_FUNCTIONS(Window)
     public:
         Window(MenuBar *parent);
-        QAction *toggleVisibility, *toggleFullScreen, *toggleCompactView, *alwaysOnTop = nullptr, *hideOnClose, *close;
+        QAction *toggleVisibility, *toggleFullScreen, *toggleCompactView, *showSeekBar, *alwaysOnTop = nullptr, *hideOnClose, *close;
     };
 
     class Widgets : public QMenu

@@ -57,6 +57,10 @@ public:
     {
         return pos;
     }
+    inline double getFPS() const
+    {
+        return fps;
+    }
 
     void loadSubsFile(const QString &, const QList<StreamInfo *> *streams = nullptr);
 

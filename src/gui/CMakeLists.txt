@@ -26,6 +26,8 @@ set(GUI_HDR
     VideoAdjustmentW.hpp
     Appearance.hpp
     VolWidget.hpp
+    TimeEdit.hpp
+    Timecode.hpp
     ScreenSaver.hpp
     ShortcutHandler.hpp
     KeyBindingsDialog.hpp
@@ -57,6 +59,7 @@ set(GUI_SRC
     VideoAdjustmentW.cpp
     Appearance.cpp
     VolWidget.cpp
+    TimeEdit.cpp
     ShortcutHandler.cpp
     KeyBindingsDialog.cpp
 )

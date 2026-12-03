@@ -9,6 +9,7 @@
 #include <Updater.hpp>
 
 class Slider;
+class TimeEdit;
 class MenuBar;
 class InfoDock;
 class VideoDock;
@@ -80,6 +81,10 @@ private slots:
     void setSeekSMaximum(int);
     void updatePos(double pos);
     void mousePositionOnSlider(int);
+
+    void setSeekBarVisible(bool visible);
+    void timeEditRequested();
+    void timeEditSubmitted(const QString &text);
 
     void newConnection(IPCSocket *socket);
     void readSocket();
@@ -155,13 +160,14 @@ private:
     QStatusBar *statusBar;
 
     QFrame *vLine;
-    QLabel *timeL;
+    TimeEdit *timeL;
 
     VideoDock *videoDock;
     InfoDock *infoDock;
     PlaylistDock *playlistDock;
 
     Slider *seekS;
+    QAction *m_seekSAction = nullptr;
     VolWidget *volW;
 
     PlayClass playC;

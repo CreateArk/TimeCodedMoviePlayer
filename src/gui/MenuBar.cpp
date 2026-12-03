@@ -92,6 +92,7 @@ MenuBar::Window::Window(MenuBar *parent) :
     newAction(QString(), this, toggleVisibility, false, QIcon(), false);
     newAction(Window::tr("&Full screen"), this, toggleFullScreen, false, QMPlay2Core.getIconFromTheme("view-fullscreen"), false);
     newAction(Window::tr("&Compact view"), this, toggleCompactView, false, QIcon(), true);
+    newAction(Window::tr("Show &seek bar"), this, showSeekBar, false, QIcon(), true);
     addSeparator();
 #ifndef Q_OS_ANDROID
     if (!QGuiApplication::platformName().contains(QStringLiteral("wayland")))
@@ -553,6 +554,7 @@ void MenuBar::setKeyShortcuts()
     shortcuts->appendAction(window->toggleVisibility, "KeyBindings/Window-toggleVisibility", "`");
     shortcuts->appendAction(window->toggleFullScreen, "KeyBindings/Window-toggleFullScreen", "F");
     shortcuts->appendAction(window->toggleCompactView, "KeyBindings/Window-toggleCompactView", "Alt+V");
+    shortcuts->appendAction(window->showSeekBar, "KeyBindings/Window-showSeekBar", "Alt+B");
     shortcuts->appendAction(window->close, "KeyBindings/Window-close", "Ctrl+Q");
 #ifdef Q_OS_MACOS
     window->toggleVisibility->setShortcuts({window->toggleVisibility->shortcut(), QKeySequence("Ctrl+W")});
